@@ -787,15 +787,31 @@ function recordOpponentAchievement(){if(!G||G.randomOpponent===false)return;cons
 function menu(v){show('menu');setMusic('menu');if(v==='profile'){ensureProfile();document.getElementById('menu').innerHTML=profileMarkup();return}if(v==='achievements'){document.getElementById('menu').innerHTML=achievementsMarkup();return}if(v=='home'&&G)G.menuPhrase=FRASES[rnd(FRASES.length)];let h='<div class="menu-stage"><div class="menu-lantern">✦</div><div class="gm">'+bandera()+'</div><div class="menu-cards"><span class="menu-card mc-one" role="img" aria-label="7 de espada" style="background-image:url('+CARD_IMAGES.espada_7+');"></span><span class="menu-card mc-two" role="img" aria-label="1 de espada" style="background-image:url('+CARD_IMAGES.espada_1+');"></span><span class="menu-card mc-three" role="img" aria-label="1 de basto" style="background-image:url('+CARD_IMAGES.basto_1+');"></span></div></div><div class="bow"></div><h1>Truco</h1><span class="rb">argentino</span><div class="flor-div"></div><p class="sub">'+(v=='home'&&G&&G.menuPhrase?G.menuPhrase:(v=='home'?FRASES[0]:'Armá la mesa, che'))+'</p>';
  if(v=='home'){if(G&&!G.over)h+='<button class="btn p big" data-a="resume">CONTINUAR</button><p><button class="btn" data-a="opts">Nueva partida</button></p>';else h+='<button class="btn p big" data-a="opts">JUGAR</button>';h+='<p><button class="btn" data-a="profile">MI FICHA</button> <button class="btn" data-a="achievements">LOGROS</button></p><p><button class="btn" data-a="options">OPCIONES</button></p>';}
  else h+='<div class="grp"><b>¿A cuántos puntos?</b><div class="opt">'+OB('t15','A 15',MODE.t==15)+OB('t30','A 30',MODE.t==30)+'</div></div><div class="grp"><b>¿Con flor?</b><div class="opt">'+OB('fsi','Con flor 🌼',MODE.f)+OB('fno','Sin flor',!MODE.f)+'</div></div><div class="grp"><b>Dificultades</b><div class="opt">'+OB('diffCasual','Fácil',MODE.aiDifficulty==='casual')+OB('diffAdvanced','Experimentado',MODE.aiDifficulty==='advanced')+OB('diffExpert','Muy difícil',MODE.aiDifficulty==='expert')+OB('diffRandom','Aleatoria',MODE.aiDifficulty==='random')+'</div></div><button class="btn p big" data-a="go">Empezar</button><p><button class="btn" data-a="backHome">VOLVER</button></p>';
- h+='<p class="credit">Hecho por: Valentin Ruiz</p>';if(v==='home')h+='<details class="know-more"><summary>¿Qué tenés que saber?</summary><div class="know-more-body"><h3>¿Qué tenés que saber sobre este Truco Argentino?</h3><ul><li>Este juego se sigue desarrollando, es posible que encuentres errores, principalmente en la IA de los contrincantes.</li><li>Podés tirar las cartas sobre la mesa tanto pulsándolas como deslizándolas.</li><li>Pulsando el nombre de los rivales vas a poder ver tres características de su juego (Mentiroso, Pescador y Agresivo) y cuánto lo son del 0 al 100.</li><li>Los nombres y apellidos son seleccionados aleatoriamente de algunas listas, ¡así que mucha suerte encontrando las combinaciones que desbloquean logros!</li><li>¿Un <span class="gold-word">ancho de espada</span> dorado? No creo...</li></ul><h4>¡LO ÚLTIMO!</h4><ul><li>Actualizadas las probabilidades de aparición de Carlos Gardel.</li><li>Logro N.º 33, “Yo soy así” (jugar con Tita Merello).</li><li>Mayor facilidad para salir del apartado de LOGROS.</li><li>Ahora el rival muestra el envido luego de ganarte en una mano.</li></ul><h4>PRÓXIMAMENTE</h4><ul><li>Modos de juego (como torneos, campañas, 2v2, 3v3 y hasta multijugador).</li><li>Más nombres y apellidos icónicos y/o típicos de nuestra región.</li><li>Más logros para completar y tener objetivos a la hora de jugar.</li><li>Perfiles públicos por fuera del ya disponible localmente (con tus estadísticas, logros, etc.).</li></ul></div></details>';h+='<div class="version-label">Versión 1.2</div>';document.getElementById('menu').innerHTML=h}
+ h+='<p class="credit">Hecho por: Valentin Ruiz</p>';if(v==='home')h+='<details class="know-more"><summary>¿Qué tenés que saber?</summary><div class="know-more-body"><h3>¿Qué tenés que saber sobre este Truco Argentino?</h3><ul><li>Este juego se sigue desarrollando, es posible que encuentres errores, principalmente en la IA de los contrincantes.</li><li>Podés tirar las cartas sobre la mesa tanto pulsándolas como deslizándolas.</li><li>Pulsando el nombre de los rivales vas a poder ver tres características de su juego (Mentiroso, Pescador y Agresivo) y cuánto lo son del 0 al 100.</li><li>Los nombres y apellidos son seleccionados aleatoriamente de algunas listas, ¡así que mucha suerte encontrando las combinaciones que desbloquean logros!</li><li>¿Un <span class="gold-word">ancho de espada</span> dorado? No creo...</li></ul><h4>¡LO ÚLTIMO!</h4><ul><li>Versión 1.3 (en desarrollo): planificador estratégico de bazas, decisiones de Truco basadas en la probabilidad de ganar la mano y cálculo de Envido que incorpora las cartas visibles y respeta quién es mano; sin consultar cartas ocultas. La CPU registra tendencias del jugador con confianza gradual y seis perfiles con criterios diferenciados para jugar cartas, cantar Envido, apostar al Truco y retrucar.</li><li>Actualizadas las probabilidades de aparición de Carlos Gardel.</li><li>Logro N.º 33, “Yo soy así” (jugar con Tita Merello).</li><li>Mayor facilidad para salir del apartado de LOGROS.</li><li>Ahora el rival muestra el envido luego de ganarte en una mano.</li></ul><h4>PRÓXIMAMENTE</h4><ul><li>Modos de juego (como torneos, campañas, 2v2, 3v3 y hasta multijugador).</li><li>Más nombres y apellidos icónicos y/o típicos de nuestra región.</li><li>Más logros para completar y tener objetivos a la hora de jugar.</li><li>Perfiles públicos por fuera del ya disponible localmente (con tus estadísticas, logros, etc.).</li></ul></div></details>';h+='<div class="version-label">Versión 1.3 · desarrollo</div>';document.getElementById('menu').innerHTML=h}
 let G,L,TARGET=15,FLOR=false,MODE={t:15,f:false,aiDifficulty:'random'},mt;
-const AI_DIFFICULTIES={casual:{label:'Fácil',samples:110,decision:.88,variation:.22},advanced:{label:'Experimentado',samples:260,decision:1,variation:.10},expert:{label:'Muy difícil',samples:620,decision:1.10,variation:.035}};
+const AI_DIFFICULTIES={casual:{label:'Fácil',samples:110,decision:.88,variation:.22,plannerSamples:28,plannerRationality:.42,plannerTemperature:.105},advanced:{label:'Experimentado',samples:260,decision:1,variation:.10,plannerSamples:56,plannerRationality:.64,plannerTemperature:.038},expert:{label:'Muy difícil',samples:620,decision:1.10,variation:.035,plannerSamples:92,plannerRationality:.82,plannerTemperature:.012}};
 const aiDiff=()=>AI_DIFFICULTIES[MODE.aiDifficulty]||AI_DIFFICULTIES.advanced;
 const AI_MEMORY_KEY='trucoArgentino.aiMemory.v2';
 const AI_MEMORY_DEFAULTS={trucoCalls:0,envidoCalls:0,trucoAccepts:0,trucoRejects:0,earlyHigh:0,earlyLow:0,envCallSamples:0,envCallTotal:0,trucoCallSamples:0,trucoCallTotal:0,firstCardSamples:0,firstCardTotal:0};
 function loadAIMemory(){try{const saved=JSON.parse(localStorage.getItem(AI_MEMORY_KEY)||'null');return saved&&typeof saved==='object'?{...AI_MEMORY_DEFAULTS,...saved}: {...AI_MEMORY_DEFAULTS}}catch(e){return {...AI_MEMORY_DEFAULTS}}}
 function saveAIMemory(){try{if(G&&G.aiMemory)localStorage.setItem(AI_MEMORY_KEY,JSON.stringify(G.aiMemory))}catch(e){}}
 function aiMemory(){if(!G.aiMemory)G.aiMemory=loadAIMemory();return G.aiMemory}
+// Resume tendencias observadas con confianza gradual: pocas manos nunca definen al jugador.
+function aiReadPlayer(){
+ const m=aiMemory(),blend=(value,prior,n,scale)=>prior+(value-prior)*Math.min(.82,n/(n+scale));
+ const envN=m.envCallSamples||0,trucoN=m.trucoCallSamples||0,firstN=m.firstCardSamples||0,respN=(m.trucoAccepts||0)+(m.trucoRejects||0);
+ return {
+  envidoMean:envN?blend(m.envCallTotal/envN,24,envN,5):24,
+  envidoConfidence:envN/(envN+5),
+  trucoMean:trucoN?blend(m.trucoCallTotal/trucoN,7,trucoN,5):7,
+  trucoConfidence:trucoN/(trucoN+5),
+  acceptsTruco:respN?blend((m.trucoAccepts||0)/respN,.5,respN,6):.5,
+  responseConfidence:respN/(respN+6),
+  firstCardMean:firstN?blend(m.firstCardTotal/firstN,7,firstN,6):7,
+  earlyHighRate:(m.earlyHigh||0)/Math.max(1,(m.earlyHigh||0)+(m.earlyLow||0)),
+  firstCardConfidence:firstN/(firstN+6)
+ };
+}
 function rememberPlayerCall(kind){const m=aiMemory();if(kind==='truco'){m.trucoCalls++;G.playerCalledTruco=true}else{m.envidoCalls++;G.playerCalledEnvido=true}saveAIMemory()}
 function rememberRevealedPlayerEnvido(value){if(!G.playerCalledEnvido||!Number.isFinite(value))return;const m=aiMemory();m.envCallTotal+=value;m.envCallSamples++;G.playerCalledEnvido=false;saveAIMemory()}
 function rememberRevealedPlayerTruco(){if(!G.playerCalledTruco||!G.hands.P||G.hands.P.length!==0)return;const m=aiMemory(),strength=G.orig.P.reduce((a,c)=>a+pw(c),0)/3;m.trucoCallTotal+=strength;m.trucoCallSamples++;G.playerCalledTruco=false;saveAIMemory();}
@@ -948,11 +964,29 @@ function resp(w,a){const p=G.pend;if(w==='P'&&p&&p.k==='t'){const m=aiMemory();i
  callE(w,a)}
 // Estimación probabilística sin consultar nunca las cartas ocultas del jugador.
 function cpuEnvidoOdds(){
- const own=G.orig.C,known=new Set(own.map(c=>c.n+'-'+c.s));
+ const own=G.orig.C,visible=(G.table&&G.table.P?G.table.P:[]).slice();
+ const known=new Set(own.map(c=>c.n+'-'+c.s));
+ // Las cartas del jugador ya jugadas son información pública: se incorporan a su envido
+ // y se excluyen del mazo del que se muestrean sus cartas todavía ocultas.
+ for(const c of visible)known.add(c.n+'-'+c.s);
  const pool=[];for(const s of SU)for(const n of NUM){const k=n+'-'+s;if(!known.has(k))pool.push({n,s})}
- let wins=0,ties=0,N=(AI_DIFFICULTIES[G.aiDifficulty]||AI_DIFFICULTIES.advanced).samples;const mine=envOf(own);
- for(let z=0;z<N;z++){const a=pool.slice();for(let i=0;i<3;i++){const j=i+rnd(a.length-i);[a[i],a[j]]=[a[j],a[i]]}const v=envOf(a.slice(0,3));if(mine>v)wins++;else if(mine===v)ties++}
- let win=(wins+ties*.5)/N;const mem=aiMemory();if(G.pend&&G.pend.k==='e'&&G.pend.from==='P'&&mem.envCallSamples){const avg=mem.envCallTotal/mem.envCallSamples,confidence=mem.envCallSamples/(mem.envCallSamples+3);win-=((avg-24)*.006)*confidence;}return {mine,win:Math.max(.02,Math.min(.98,win))};
+ const hiddenCount=G.hands.P.length;
+ let weightedWins=0,totalWeight=0,N=(AI_DIFFICULTIES[G.aiDifficulty]||AI_DIFFICULTIES.advanced).samples;
+ const mine=envOf(own),reading=aiReadPlayer();
+ if(pool.length<hiddenCount)return {mine,win:.5};
+ for(let z=0;z<N;z++){
+  const a=pool.slice();for(let i=0;i<hiddenCount;i++){const j=i+rnd(a.length-i);[a[i],a[j]]=[a[j],a[i]]}
+  const v=envOf(visible.concat(a.slice(0,hiddenCount)));
+  // Si el jugador suele cantar con valores bajos/altos, las manos compatibles con ese patrón pesan más.
+  // La desviación amplia evita convertir una muestra pequeña en una certeza.
+  const observedCall=!!(G.pend&&G.pend.k==='e'&&G.pend.from==='P');
+  const zScore=(v-reading.envidoMean)/8.5;
+  const likelihood=observedCall?Math.exp(-.5*zScore*zScore*reading.envidoConfidence):1;
+  const outcome=mine>v?1:mine===v?(G.mano==='C'?1:0):0;
+  weightedWins+=outcome*likelihood;totalWeight+=likelihood;
+ }
+ const win=totalWeight?weightedWins/totalWeight:.5;
+ return {mine,win:Math.max(.02,Math.min(.98,win))};
 }
 function cpuTrucoNeed(){
  const need=Math.max(0,TARGET-G.cs),oppNeed=Math.max(0,TARGET-G.ps);
@@ -968,90 +1002,219 @@ const AI_STYLE_NAMES=[
  {id:'intuitivo',label:'Intuitivo',risk:1.00,truco:1.00,bluff:.055,variation:.19,conserve:.015,lead:'mixed',spend:.72,traits:{mentiroso:65,pescador:42,agresivo:58}},
  {id:'calculador',label:'Calculador',risk:1.10,truco:.92,bluff:.010,variation:.020,conserve:.11,lead:'count',spend:.48,traits:{mentiroso:18,pescador:94,agresivo:38}}
 ];
+// Planificador de bazas: simula manos rivales posibles sin consultar G.hands.P.
+// La mano del jugador se reconstruye únicamente a partir del mazo y de las cartas visibles.
+function aiSimRoundWinner(results,mano){
+ const n=results.length;if(n<2)return null;const[a,b,c]=results;
+ if(n===2){if(a!=='T'&&(b===a||b==='T'))return a;if(a==='T'&&b!=='T')return b;return null}
+ if(c!=='T')return c;if(a!=='T')return a;return mano;
+}
+function aiSimOutcome(winner){return winner==='C'?1:winner==='P'?-1:0}
+function aiSimOther(w){return w==='C'?'P':'C'}
+function aiSimCardKey(c){return c.n+'-'+c.s}
+function aiSimStateKey(st){
+ const c=st.hands.C.map(aiSimCardKey).sort().join(','),p=st.hands.P.map(aiSimCardKey).sort().join(',');
+ const pending=st.pending?st.pending.by+':'+aiSimCardKey(st.pending.card):'-';
+ return c+'|'+p+'|'+st.res.join('')+'|'+st.turn+'|'+pending;
+}
+function aiSimAdvance(st,actor,card,mano){
+ const hands={C:st.hands.C.slice(),P:st.hands.P.slice()},res=st.res.slice();
+ const idx=hands[actor].findIndex(x=>aiSimCardKey(x)===aiSimCardKey(card));
+ if(idx>=0)hands[actor].splice(idx,1);
+ if(!st.pending){return {hands,res,turn:aiSimOther(actor),pending:{by:actor,card}}}
+ const result=pw(card)>pw(st.pending.card)?actor:pw(card)<pw(st.pending.card)?st.pending.by:'T';
+ res.push(result);
+ const winner=aiSimRoundWinner(res,mano);
+ if(winner)return {terminal:aiSimOutcome(winner)};
+ if(res.length>=3)return {terminal:aiSimOutcome(winner||mano)};
+ return {hands,res,turn:result==='T'?mano:result,pending:null};
+}
+function aiSimSolve(st,mano,rationality,memo){
+ if(st.terminal!==undefined)return st.terminal;
+ const winner=aiSimRoundWinner(st.res,mano);
+ if(winner)return aiSimOutcome(winner);
+ if(st.res.length>=3)return aiSimOutcome(winner||mano);
+ if(!st.hands[st.turn]||!st.hands[st.turn].length)return aiSimOutcome(winner||mano);
+ const key=aiSimStateKey(st);if(memo.has(key))return memo.get(key);
+ const actor=st.turn,values=[];
+ for(const card of st.hands[actor]){
+  const next=aiSimAdvance(st,actor,card,mano);
+  values.push(next.terminal!==undefined?next.terminal:aiSimSolve(next,mano,rationality,memo));
+ }
+ let value;
+ if(actor==='C')value=Math.max(...values);
+ else {const best=Math.min(...values),average=values.reduce((a,b)=>a+b,0)/values.length;value=best*rationality+average*(1-rationality)}
+ memo.set(key,value);return value;
+}
+function aiSampleHiddenHand(pool,count){
+ const a=pool.slice();for(let i=0;i<count;i++){const j=i+Math.floor(Math.random()*(a.length-i));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,count);
+}
+function aiBuildUnknownPool(){
+ const known=new Set((G.orig&&G.orig.C?G.orig.C:[]).map(aiSimCardKey));
+ // Las cartas del jugador que ya se jugaron están a la vista; las restantes nunca se leen desde G.hands.P.
+ for(const c of (G.table&&G.table.P?G.table.P:[]))known.add(aiSimCardKey(c));
+ const pool=[];for(const suit of SU)for(const n of NUM){const c={n,s:suit};if(!known.has(aiSimCardKey(c)))pool.push(c)}
+ return pool;
+}
+function aiEvaluateFirstCard(cardIndex,hiddenHand,rationality){
+ const own=G.hands.C.slice(),played=own.splice(cardIndex,1)[0];
+ const state={hands:{C:own,P:hiddenHand.slice()},res:G.res.slice(),turn:'C',pending:null};
+ const playerLed=G.table.P.length>G.table.C.length;
+ if(playerLed){state.pending={by:'P',card:G.table.P[G.table.P.length-1]};}
+ const after=aiSimAdvance(state,'C',played,G.mano);
+ return after.terminal!==undefined?after.terminal:aiSimSolve(after,G.mano,rationality,new Map());
+}
+function aiCardStyleBias(card,hand,style,playerLed,diff){
+ const strength=pw(card)/14;let bias=0;
+ // La primera carta revela el carácter del rival: reservar, tantear o imponer ritmo.
+ if(!playerLed&&G.res.length===0){
+  if(style.id==='agresivo')bias+=(strength-.5)*.075;
+  else if(style.id==='conservador')bias+=(.5-strength)*.060;
+  else if(style.id==='picaro')bias+=(.43-Math.abs(strength-.43))*.052;
+  else if(style.id==='intuitivo')bias+=(Math.random()-.5)*.025;
+  else if(style.id==='calculador')bias+=(strength-.5)*.012;
+  else if(style.id==='estratega')bias+=(strength-.5)*.025;
+ }
+ // Guardar cartas altas tiene un coste: el planificador sólo lo aplica al inicio.
+ if(G.res.length===0&&hand.length===3)bias-=((style.conserve||0)*strength*.11);
+ if(style.id==='picaro'&&hand.length===3)bias+=(.030-Math.abs(strength-.46)*.030);
+ if(style.id==='agresivo'&&G.res.length===0)bias+=(strength-.5)*.035;
+ if(style.id==='calculador'&&G.res.length>0)bias+=(strength-.5)*.012;
+ // La variación del Intuitivo es perceptible, pero nunca sustituye por completo la estrategia.
+ bias+=(Math.random()-.5)*(style.variation||0)*.055*diff.variation;
+ return bias;
+}
+function aiPlannerChooseCard(hand,style,diff){
+ if(!hand||hand.length<2)return 0;
+ const pool=aiBuildUnknownPool(),hiddenCount=Math.max(0,3-G.table.P.length);
+ if(pool.length<hiddenCount)return hand.map((c,i)=>({i,p:pw(c)})).sort((a,b)=>a.p-b.p)[0].i;
+ const samples=Math.max(12,diff.plannerSamples||40),rationality=diff.plannerRationality||.6;
+ const totals=hand.map(()=>0),playerLed=G.table.P.length>G.table.C.length;
+ for(let n=0;n<samples;n++){
+  const hidden=aiSampleHiddenHand(pool,hiddenCount);
+  for(let i=0;i<hand.length;i++)totals[i]+=aiEvaluateFirstCard(i,hidden,rationality);
+ }
+ const scored=hand.map((card,i)=>({i,score:totals[i]/samples+aiCardStyleBias(card,hand,style,playerLed,diff)}));
+ scored.sort((a,b)=>b.score-a.score);
+ // Temperatura por dificultad: Fácil puede equivocarse en decisiones parejas; Muy difícil casi siempre elige la mejor.
+ const temperature=Math.max(.006,diff.plannerTemperature||.04),top=scored[0].score;
+ const weights=scored.map(x=>Math.exp(Math.max(-40,(x.score-top)/temperature)));
+ const total=weights.reduce((a,b)=>a+b,0);let roll=Math.random()*total;
+ for(let i=0;i<scored.length;i++){roll-=weights[i];if(roll<=0)return scored[i].i}
+ return scored[0].i;
+}
+
+// Estimación de equidad de la mano para decisiones de Truco.
+// Se muestrean únicamente las cartas todavía desconocidas; nunca se lee G.hands.P.
+function aiEstimateHandEquity(sampleOverride){
+ const pool=aiBuildUnknownPool(),hiddenCount=G.hands.P.length;
+ if(pool.length<hiddenCount)return {equity:.5,expected:0,samples:0};
+ const diff=AI_DIFFICULTIES[G.aiDifficulty]||AI_DIFFICULTIES.advanced;
+ const samples=Math.max(16,Math.min(100,sampleOverride||diff.plannerSamples||40));
+ const rationality=diff.plannerRationality||.6;
+ let total=0,wins=0,ties=0,totalWeight=0;
+ const reading=aiReadPlayer(),hasOpeningRead=G.table.P.length>0&&G.orig.P.length===3;
+ const firstPlayed=hasOpeningRead?G.table.P[0]:null;
+ // Si abrió con una carta mucho más baja que su promedio histórico, puede estar reservando fuerza.
+ const targetHiddenStrength=6.15*hiddenCount+(hasOpeningRead?(reading.firstCardMean-pw(firstPlayed))*.21*hiddenCount:0);
+ for(let i=0;i<samples;i++){
+  const hidden=aiSampleHiddenHand(pool,hiddenCount);
+  const state={hands:{C:G.hands.C.slice(),P:hidden},res:G.res.slice(),turn:G.turn==='C'?'C':'P',pending:null};
+  if(G.table.P.length>G.table.C.length){state.pending={by:'P',card:G.table.P[G.table.P.length-1]};state.turn='C'}
+  else if(G.table.C.length>G.table.P.length){state.pending={by:'C',card:G.table.C[G.table.C.length-1]};state.turn='P'}
+  const value=aiSimSolve(state,G.mano,rationality,new Map());
+  const hiddenStrength=hidden.reduce((sum,c)=>sum+pw(c),0);
+  const z=(hiddenStrength-targetHiddenStrength)/(7.5*Math.sqrt(Math.max(.25,hiddenCount/2)));
+  const weight=hasOpeningRead?Math.exp(-.5*z*z*reading.firstCardConfidence):1;
+  total+=value*weight;totalWeight+=weight;
+  if(value>0)wins+=weight;else if(value===0)ties+=weight;
+ }
+ const expected=totalWeight?total/totalWeight:0;
+ return {equity:(expected+1)/2,expected,winRate:totalWeight?wins/totalWeight:0,tieRate:totalWeight?ties/totalWeight:0,samples};
+}
+function aiClamp(v,min,max){return Math.max(min,Math.min(max,v))}
+function aiTrucoCallProbability(equity,style,diff){
+ const urgency=cpuTrucoNeed();
+ let edge=equity-.52;
+ if(urgency.need<=2)edge+=.075;
+ if(urgency.oppNeed<=2)edge-=.055;
+ if(G.cs+VAL[Math.min(3,G.level+1)]>=TARGET)edge+=.045;
+ let base=aiClamp(.08+edge*1.65,0,.78);const reading=aiReadPlayer();
+ // Cada perfil tiene un umbral propio, además de su tendencia general al riesgo.
+ if(style.id==='picaro')base+=equity<.50?.075:.025;
+ else if(style.id==='agresivo')base+=.085;
+ else if(style.id==='conservador')base-=.075;
+ else if(style.id==='calculador')base+=equity>.68?.035:-.045;
+ else if(style.id==='intuitivo')base+=(Math.random()-.5)*.12;
+ else if(style.id==='estratega'&&equity>.62)base+=.025;
+ // Ante alguien que acepta casi todo, los faroles pierden valor; ante quien suele foldear, ganan valor.
+ const bluffAdjustment=(.5-reading.acceptsTruco)*.20*reading.responseConfidence;
+ return aiClamp((base+(style.bluff||0)+bluffAdjustment)*style.truco*diff.decision,0,.88);
+}
 function cpuAct(){if(G.paused||G.ended||G.over||G.pend||G.turn!='C')return;
- const h=G.hands.C,odds=cpuEnvidoOdds(),urg=cpuTrucoNeed();
+ const h=G.hands.C,odds=cpuEnvidoOdds();
  if(canEnv('C')){
   const e=odds.mine,prob=odds.win,behind=G.cs<G.ps;
   // Envido: prioriza valor real, pero modula el riesgo por el marcador y el valor de la apuesta.
   const stake=faltaValue();
   let callChance=prob>=.88?.62:prob>=.72?.42:prob>=.60?.23:prob>=.52?.10:.012;
   if(e>=30)callChance+=.12;if(behind)callChance*=1.18;if(G.cs+stake>=TARGET)callChance*=.65;
-  callChance=Math.min(.88,callChance*(G.aiStyle||AI_STYLE_NAMES[0]).risk*(AI_DIFFICULTIES[G.aiDifficulty]||AI_DIFFICULTIES.advanced).decision);
+  const envStyle=G.aiStyle||AI_STYLE_NAMES[0];
+  if(envStyle.id==='picaro'&&prob<.55)callChance+=.075;
+  else if(envStyle.id==='agresivo')callChance+=.10;
+  else if(envStyle.id==='conservador')callChance*=.72;
+  else if(envStyle.id==='calculador'&&prob<.68)callChance*=.72;
+  else if(envStyle.id==='intuitivo')callChance+=(Math.random()-.5)*.10;
+  callChance=Math.min(.88,callChance*envStyle.risk*(AI_DIFFICULTIES[G.aiDifficulty]||AI_DIFFICULTIES.advanced).decision);
   if(Math.random()<Math.min(.82,callChance)){
    const t=e>=33&&prob>.88&&Math.random()<.24?'f':e>=31&&prob>.78&&Math.random()<.28?'r':'e';callE('C',t);return;
   }
  }
- const handPower=h.reduce((a,c)=>a+pw(c),0),strong=h.filter(c=>pw(c)>=10).length;
- const expected=strong*0.23+handPower/42+(G.res[0]=='C'?.18:G.res[0]=='P'?-.12:0);
- if(canTruco('C')){
-  let pr=expected>=1.15?.52:expected>=.9?.30:expected>=.68?.12:.015;
-  if(G.level>0){const top=h.some(c=>(c.n===7&&c.s==='oro')||(c.n===7&&c.s==='espada')||(c.n===1&&(c.s==='espada'||c.s==='basto')));pr*=top?.95:.28;}
-  if(urg.need<=2)pr*=1.18;
-  if(urg.oppNeed<=2)pr*=.72;
-  const style=G.aiStyle||AI_STYLE_NAMES[0],difficulty=AI_DIFFICULTIES[G.aiDifficulty]||AI_DIFFICULTIES.advanced;pr=Math.min(.88,(pr*style.truco+style.bluff)*difficulty.decision);
-  // El farol depende del perfil: no todos los gauchos arriesgan de la misma manera.
-  if(Math.random()<Math.min(.88,pr)){callT('C');return}
- }
- // Cada perfil toma decisiones de carta con una personalidad táctica propia.
  const style=G.aiStyle||AI_STYLE_NAMES[0],diff=AI_DIFFICULTIES[G.aiDifficulty]||AI_DIFFICULTIES.advanced;
- const order=h.map((c,j)=>({j,p:pw(c)})).sort((a,b)=>a.p-b.p),hp=G.table.P.length>G.table.C.length?G.table.P[G.table.P.length-1]:null;
- let i=order[0].j;
- if(hp){
-  const winning=order.filter(x=>x.p>pw(hp)),losing=order.filter(x=>x.p<=pw(hp));
-  if(winning.length){
-   if(style.id==='agresivo')i=winning[winning.length-1].j;
-   else if(style.id==='picaro'&&winning.length>1&&Math.random()<.28)i=winning[rnd(winning.length)].j;
-   else if(style.id==='intuitivo'&&Math.random()<.22)i=winning[rnd(winning.length)].j;
-   else i=winning[0].j;
-  }else{
-   if(style.id==='conservador'||style.id==='estratega')i=losing[0].j;
-   else if(style.id==='agresivo')i=losing[losing.length-1].j;
-   else if(style.id==='picaro'&&Math.random()<.35)i=losing[losing.length-1].j;
-   else i=losing[0].j;
-  }
- }else{
-  const first=G.res.length===0,prior=G.res.length?G.res[G.res.length-1]:null;
-  if(style.lead==='high')i=order[order.length-1].j;
-  else if(style.lead==='low')i=order[0].j;
-  else if(style.lead==='bait')i=Math.random()<.42?order[0].j:order[Math.min(1,order.length-1)].j;
-  else if(style.lead==='count'){
-   const playerWon=prior==='P',needWin=G.cs<G.ps||urg.need<=2;
-   i=(playerWon||needWin)?order[order.length-1].j:order[0].j;
-  }else if(style.lead==='mixed')i=order[rnd(order.length)].j;
-  else {
-   const playerWon=prior==='P',tie=prior==='T';
-   if(first)i=order[Math.min(1,order.length-1)].j;
-   else if(playerWon||tie)i=order[order.length-1].j;
-   else i=order[0].j;
-  }
-  // The Pícaro occasionally leads low to invite an overcommitment; the Estratega
-  // preserves a top card when the hand already has a likely second-trick winner.
-  if(style.id==='picaro'&&first&&order.length===3&&Math.random()<.18)i=order[0].j;
-  if(style.id==='estratega'&&order.length===3&&order[2].p>=12&&order[1].p>=8&&Math.random()<.55)i=order[1].j;
+ if(canTruco('C')){
+  // El canto se apoya en la probabilidad estimada de ganar la mano completa.
+  const equity=aiEstimateHandEquity().equity;
+  const pr=aiTrucoCallProbability(equity,style,diff);
+  if(Math.random()<pr){callT('C');return}
  }
- if(h.length>1&&Math.random()<Math.min(.42,style.variation+diff.variation*.22))i=order[rnd(order.length)].j;
- if(!Number.isInteger(i)||!h[i])i=0;
+ // La elección de carta considera el resultado probable de las tres bazas, no sólo la fuerza inmediata.
+ const i=aiPlannerChooseCard(h,style,diff);
  play('C',i)}
 function cpuResp(){const p=G.pend;if(G.paused||!p||p.to!='C'||G.ended||G.over)return;
  if(p.k=='t'){
-  const hand=G.hands.C,score=hand.reduce((a,c)=>a+pw(c),0),strong=hand.filter(c=>pw(c)>=10).length;
-  const wonFirst=G.res[0]==='C',lostFirst=G.res[0]==='P';
-  let accept=strong>=2?.91:strong===1?.62:.29;
-  if(wonFirst)accept+=.13;if(lostFirst)accept-=.10;
+  const hand=G.hands.C,style=G.aiStyle||AI_STYLE_NAMES[0],diff=AI_DIFFICULTIES[G.aiDifficulty]||AI_DIFFICULTIES.advanced;
+  const equity=aiEstimateHandEquity().equity;
   const rejectPoints=VAL[G.level],acceptPoints=VAL[p.lvl];
   const rejectionLosesMatch=G.ps+rejectPoints>=TARGET;
-  const acceptanceCanStillWin=G.cs+acceptPoints>=TARGET || acceptPoints>0;
-  // Si rechazar entrega el partido, la CPU debe asumir el riesgo de aceptar.
-  if(rejectionLosesMatch&&acceptanceCanStillWin)accept=1;
-  // Con ventaja amplia protege el tanteador; si está muy atrás, toma más riesgos.
-  if(G.cs-G.ps>=5)accept-=.12;
-  if(G.ps-G.cs>=5)accept+=.10;
-  const mem=aiMemory();if(mem.trucoCallSamples){const avg=mem.trucoCallTotal/mem.trucoCallSamples,confidence=Math.min(1,mem.trucoCallSamples/5);accept+=(6.5-avg)*.018*confidence;}
-  accept*= (G.aiStyle||AI_STYLE_NAMES[0]).risk*(AI_DIFFICULTIES[G.aiDifficulty]||AI_DIFFICULTIES.advanced).decision;accept=Math.max(.03,Math.min(.995,accept));
-  const topPower=Math.max(...hand.map(pw)),hasTop=hand.some(c=>(c.n===7&&c.s==='oro')||(c.n===7&&c.s==='espada')||(c.n===1&&(c.s==='espada'||c.s==='basto')));
-  const raiseChance=(topPower>=14?.62:topPower>=12&&strong>=2?.42:hasTop&&strong>=2?.30:strong>=3?.20:0)*(G.aiStyle||AI_STYLE_NAMES[0]).truco;
-  if(p.lvl<3&&raiseChance>0&&Math.random()<raiseChance){resp('C','t');return}
-  resp('C',Math.random()<accept?'q':'n');return}
+  const acceptanceWinsMatch=G.cs+acceptPoints>=TARGET;
+  // Umbral de valor esperado: aceptar se compara contra los puntos seguros de rechazar.
+  let threshold=(1-rejectPoints/acceptPoints)/2;
+  threshold+=(1-(style.risk||1))*.22;
+  if(G.cs-G.ps>=5)threshold+=.055;
+  if(G.ps-G.cs>=5)threshold-=.055;
+  if(acceptanceWinsMatch)threshold-=.10;
+  if(rejectionLosesMatch)threshold=-.25;
+  threshold=aiClamp(threshold,.02,.78);
+  const reading=aiReadPlayer();
+  // Si el jugador suele cantar Truco con manos débiles, la CPU sospecha más del canto actual.
+  if(G.ps>=0&&p.from==='P')threshold+=(7-reading.trucoMean)*.010*reading.trucoConfidence;
+  // La disposición histórica a aceptar también modifica cuánto conviene subir la apuesta.
+  threshold+=(reading.acceptsTruco-.5)*.045*reading.responseConfidence;
+  let accept=aiClamp(.5+(equity-threshold)*2.35*diff.decision,.015,.99);
+  if(style.id==='conservador')accept=aiClamp(accept-.07,.015,.99);
+  else if(style.id==='agresivo')accept=aiClamp(accept+.065,.015,.99);
+  else if(style.id==='picaro'&&equity<.58)accept=aiClamp(accept+.045,.015,.99);
+  else if(style.id==='calculador')accept=aiClamp(accept+(equity>.65?.035:-.035),.015,.99);
+  else if(style.id==='intuitivo')accept=aiClamp(accept+(Math.random()-.5)*.10,.015,.99);
+  // Sólo retruca con una ventaja estratégica suficiente; el estilo modifica la frecuencia.
+  let raiseChance=p.lvl<3?aiClamp((equity-.70)*1.25*style.truco,0,.48):0;
+  if(style.id==='agresivo')raiseChance=Math.min(.62,raiseChance+.09);
+  else if(style.id==='conservador')raiseChance*=.55;
+  else if(style.id==='picaro'&&equity>.48)raiseChance=Math.min(.52,raiseChance+.055);
+  else if(style.id==='calculador'&&equity<.78)raiseChance*=.65;
+  else if(style.id==='intuitivo')raiseChance=aiClamp(raiseChance+(Math.random()-.5)*.12,0,.55);
+  if(raiseChance>0&&Math.random()<raiseChance){resp('C','t');return}
+  resp('C',rejectionLosesMatch||Math.random()<accept?'q':'n');return}
  const odds=cpuEnvidoOdds(),e=odds.mine,last=p.calls[p.calls.length-1],stake=esum(p.calls),rejectValue=Math.max(1,esum(p.calls.slice(0,-1)));
  const opponentAtMatchPoint=G.ps+rejectValue>=TARGET;
  let accept=odds.win;
