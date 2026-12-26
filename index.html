@@ -339,6 +339,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .sound-setting label{display:flex;justify-content:space-between;gap:10px;align-items:center;font:400 15px 'Alfa Slab One',serif;color:#fbf0cf}
 .sound-setting label strong{color:#f7d56a;white-space:nowrap}
 .sound-setting input{display:block;width:100%;margin:14px 0 0;accent-color:#e8b53a;cursor:pointer}
+.voice-select{display:block;width:100%;margin-top:10px;padding:11px 12px;border:2px solid #e8b53a;border-radius:3px;background:#171827;color:#fbf0cf;font:400 15px 'Alfa Slab One',serif}
 .options-hint{font-size:13px;opacity:.78;font-style:italic;margin:12px 0 18px}
 .options-card .btn{width:min(240px,100%);margin:8px auto 0}
 @media(max-width:520px){.mate-decor{width:31px;height:42px;right:4px}.tbl{border-width:7px}.options-card{padding:38px 18px 20px}}
@@ -660,7 +661,7 @@ button.mp-card:disabled{cursor:default;opacity:.94}
 
 <section id="mpScreen" hidden aria-live="polite"></section>
 </main>
-<div id="optionsVeil" class="options-veil" hidden><div class="options-card" role="dialog" aria-modal="true" aria-labelledby="optionsTitle"><div class="bow"></div><h2 id="optionsTitle">OPCIONES</h2><div class="sound-setting"><label for="musicVolume">Volumen de música <strong id="musicValue">48%</strong></label><input id="musicVolume" type="range" min="0" max="100" value="48" step="1"></div><div class="sound-setting"><label for="sfxVolume">Sonidos y reacciones <strong id="sfxValue">75%</strong></label><input id="sfxVolume" type="range" min="0" max="100" value="75" step="1"></div><p class="options-hint">La música cambia automáticamente entre menú y partida. El volumen se controla desde esta barra; los efectos y las reacciones son independientes.</p><button class="btn p" data-a="closeOptions">Volver</button></div></div>
+<div id="optionsVeil" class="options-veil" hidden><div class="options-card" role="dialog" aria-modal="true" aria-labelledby="optionsTitle"><div class="bow"></div><h2 id="optionsTitle">OPCIONES</h2><div class="sound-setting"><label for="musicVolume">Volumen de música <strong id="musicValue">48%</strong></label><input id="musicVolume" type="range" min="0" max="100" value="48" step="1"></div><div class="sound-setting"><label for="sfxVolume">Volumen de efectos y voces <strong id="sfxValue">75%</strong></label><input id="sfxVolume" type="range" min="0" max="100" value="75" step="1"></div><div class="sound-setting"><label for="playerVoice">Voz del jugador</label><select id="playerVoice" class="voice-select"><option value="masculino">Masculina</option><option value="femenino">Femenina</option></select></div><p class="options-hint">La música, los efectos y las voces se regulan por separado. La voz elegida se conserva para las próximas partidas.</p><button class="btn p" data-a="closeOptions">Volver</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const TRACKS={
@@ -689,7 +690,7 @@ function setMusic(which){
 }
 
 // Sonido discreto de naipe apoyado sobre el paño: corto, mate y sin chasquido agudo.
-let sfxCtx=null,lastVocalAt=0;
+let sfxCtx=null;
 function cardSound(){
  try{
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!sfxVolume)return;
@@ -699,46 +700,39 @@ function cardSound(){
   for(let i=0;i<n;i++){const env=Math.pow(1-i/n,3.1);data[i]=(Math.random()*2-1)*env*.32;}
   const src=sfxCtx.createBufferSource(),filter=sfxCtx.createBiquadFilter(),gain=sfxCtx.createGain();
   src.buffer=buf;filter.type='lowpass';filter.frequency.value=760;filter.Q.value=.55;
-  gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.16*sfxVolume,now+.006);
+  gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.34*sfxVolume,now+.006);
   gain.gain.exponentialRampToValueAtTime(.0001,now+dur);
   src.connect(filter);filter.connect(gain);gain.connect(sfxCtx.destination);src.start(now);src.stop(now+dur);
  }catch(e){}
 }
-// Gestos vocales breves y cálidos. Se limita la frecuencia para evitar que las reacciones se amontonen.
-function vocalSound(kind='talk'){
- if(!sfxVolume)return;
- const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
- try{
-  sfxCtx=sfxCtx||new AC();if(sfxCtx.state==='suspended')sfxCtx.resume();
-  const now=sfxCtx.currentTime;if(now-lastVocalAt<.42)return;lastVocalAt=now;
-  const patterns={
-   think:[['m',0,.25],['m',.27,.20]],
-   surprise:[['e',0,.12],['a',.13,.20]],
-   react:[['u',0,.12],['o',.14,.15]],
-   celebrate:[['a',0,.12],['e',.14,.13],['a',.29,.10]],
-   talk:[['a',0,.15]]
-  };
-  const formants={m:[270,1050,2150],u:[380,920,2200],o:[500,950,2450],e:[520,1880,2650],a:[780,1250,2550],i:[320,2200,3000]};
-  const seq=patterns[kind]||patterns.talk,base=kind==='think'?108:kind==='celebrate'?142:kind==='surprise'?154:122;
-  seq.forEach(([vowel,offset,duration],idx)=>{
-   const t=now+offset,osc=sfxCtx.createOscillator(),master=sfxCtx.createGain(),pitch=base+(Math.random()*9-4.5);
-   osc.type='sawtooth';osc.frequency.setValueAtTime(pitch,t);
-   osc.frequency.exponentialRampToValueAtTime(pitch*(kind==='think'?.94:idx===0?1.08:.96),t+duration);
-   formants[vowel].forEach((hz,j)=>{
-    const f=sfxCtx.createBiquadFilter(),g=sfxCtx.createGain();
-    f.type='bandpass';f.frequency.setValueAtTime(hz,t);f.Q.value=j===0?4.2:5.2;
-    g.gain.value=[.52,.27,.11][j];osc.connect(f);f.connect(g);g.connect(master);
-   });
-   master.gain.setValueAtTime(.0001,t);
-   master.gain.linearRampToValueAtTime((kind==='talk'?.06:.09)*sfxVolume,t+.025);
-   master.gain.setValueAtTime((kind==='think'?.065:.072)*sfxVolume,t+duration*.55);
-   master.gain.exponentialRampToValueAtTime(.0001,t+duration+.035);
-   master.connect(sfxCtx.destination);osc.start(t);osc.stop(t+duration+.04);
-  });
- }catch(e){}
-}
 function setMusicVolume(v){musicVolume=Math.max(0,Math.min(1,Number(v)/100))*.75;const out=document.getElementById('musicValue');if(out)out.textContent=Math.round(Number(v))+'%';if(musicVolume<=0){musicMuted=true;Object.values(TRACKS).forEach(a=>{a.pause();a.volume=0})}else{musicMuted=false;if(activeTrack){activeTrack.volume=musicVolume;activeTrack.play().catch(()=>{})}}}
-function setSfxVolume(v){sfxVolume=Math.max(0,Math.min(1,Number(v)/100));const out=document.getElementById('sfxValue');if(out)out.textContent=Math.round(Number(v))+'%';}
+function setSfxVolume(v){sfxVolume=Math.max(0,Math.min(1,Number(v)/100));const out=document.getElementById('sfxValue');if(out)out.textContent=Math.round(Number(v))+'%';if(currentVoiceAudio)currentVoiceAudio.volume=sfxVolume;if(!sfxVolume){voiceQueue=[];if(currentVoiceAudio){currentVoiceAudio.pause();currentVoiceAudio=null;voiceBusy=false}}}
+const PLAYER_VOICE_KEY='trucoArgentino.playerVoice.v1';
+let playerVoiceGender='masculino';
+try{const savedVoice=localStorage.getItem(PLAYER_VOICE_KEY);if(savedVoice==='masculino'||savedVoice==='femenino')playerVoiceGender=savedVoice}catch(e){}
+const VOICE_COUNTS={
+ masculino:{'quiero':3,'no-quiero':3,'truco':3,'quiero-retruco':1,'quiero-vale-cuatro':3,'mazo':3,'flor':3,'envido':3,'envido-respuesta':2,'real-envido':2,'falta-envido':2},
+ femenino:{'quiero':3,'no-quiero':3,'truco':2,'quiero-retruco':1,'quiero-vale-cuatro':2,'mazo':3,'flor':2,'envido':3,'envido-respuesta':2,'real-envido':1,'falta-envido':1}
+};
+const lastVoiceVariant={};let voiceQueue=[],voiceBusy=false,currentVoiceAudio=null;
+function setPlayerVoice(v){if(v!=='masculino'&&v!=='femenino')return;playerVoiceGender=v;try{localStorage.setItem(PLAYER_VOICE_KEY,v)}catch(e){}}
+function voiceForLocalSide(side){return side==='P'?playerVoiceGender:(G&&G.gender==='F'?'femenino':'masculino')}
+function voiceForMpSide(playerId){if(playerId===MP.userId)return playerVoiceGender;const c=MP.characters?.[playerId];return c?.appearance?.character_type==='feminine'?'femenino':'masculino'}
+function playVoice(side,action,mode='local'){
+ const gender=mode==='mp'?voiceForMpSide(side):voiceForLocalSide(side);
+ const count=VOICE_COUNTS[gender]?.[action]||0;if(!count||!sfxVolume)return;
+ const key=gender+'|'+action;let pick=count===1?0:Math.floor(Math.random()*count);
+ if(count>1&&lastVoiceVariant[key]===pick)pick=(pick+1+Math.floor(Math.random()*(count-1)))%count;
+ lastVoiceVariant[key]=pick;
+ voiceQueue.push('./audios/'+gender+'/'+action+'/'+String(pick+1).padStart(2,'0')+'.mp3');
+ if(!voiceBusy)playNextVoice();
+}
+function playNextVoice(){
+ if(!voiceQueue.length){voiceBusy=false;currentVoiceAudio=null;return}
+ voiceBusy=true;const src=voiceQueue.shift(),audio=new Audio(src);currentVoiceAudio=audio;audio.volume=sfxVolume;
+ let finished=false;const finish=()=>{if(finished)return;finished=true;if(currentVoiceAudio===audio)currentVoiceAudio=null;playNextVoice()};audio.addEventListener('ended',finish,{once:true});audio.addEventListener('error',finish,{once:true});audio.play().catch(finish);
+}
+
 
 const SU=['oro','copa','espada','basto'],EM={oro:'🪙',copa:'🍷',espada:'⚔️',basto:'🪵'},COL={oro:'#9a6b00',copa:'#b4232a',espada:'#1f4e8c',basto:'#2e6b2e'};
 const NUM=[1,2,3,4,5,6,7,10,11,12],NAME={P:'Vos',C:'La compu'},VAL=[1,2,3,4];
@@ -953,11 +947,11 @@ const NOMBRES=['Martín','Juan','José','Pedro','Manuel','Miguel','Antonio','Fra
 const NOMBRES_F=['Tita','Soledad','Marianela','Morena','Juana','Eva','Alfonsina','Maria Elena','Cecilia','Alicia','Camila','Victoria','Mercedes','Azucena','Julieta','Lola','María','Clara','Lucía','Catalina','Emilia','Valentina','Martina','Inés','Amalia'];
 const APELLIDOS_F=['Merello','Oviedo','Rodriguez','Ruiz','Azurduy','Perón','Storni','Sánchez','López','Moreau','Gutierrez','Ocampo','Sosa','Villaflor','Lanteri','Mora','del Valle','Güemes','Ezcurra','Pueyrredón','Quiroga','Walsh','González','Fernández','Figueroa'];const APELLIDOS=['Fierro','González','Rodríguez','Fernández','López','García','Martínez','Pérez','Gómez','Díaz','Romero','Sosa','Álvarez','Acosta','Benítez','Quiroga','Mansilla','Molina','Pereyra','Roldán','Ruiz','Belgrano','Moreno','Güemes','Sarmiento','Rosas','Perón','San Martin','Gardel'];
 const FR={'¡Truco!':['¡Truco, che!','¡Truco, paisano!'],'¡Retruco!':['¡Retruco, a ver!','¡Quiero retruco!'],'¡Vale cuatro!':['¡Vale cuatro, y a ver si te animás!'],'¡Envido!':['¡Envido!','¡Envido, pa!'],'¡Real envido!':['¡Real envido, che!'],'¡Quiero!':['¡Quiero!','¡Dale, quiero!'],'Quiero.':['Quiero, dale.'],'No quiero.':['No quiero, no.','Naaa, no quiero.']};
-let bt;function bubble(t){const b=document.getElementById('bub');if(!b)return;const pool=G&&G.gender==='F'?(G.gaucho===9?FRFP:FRF):(G&&G.gaucho===6?FRT:FR),o=pool[t];b.textContent=o?o[rnd(o.length)]:t;b.classList.add('on');if(Math.random()<.72)vocalSound(/No quiero/i.test(t)?'think':/quiero|envido|truco/i.test(t)?'react':'talk');clearTimeout(bt);bt=setTimeout(()=>b.classList.remove('on'),1800)}
+let bt;function bubble(t){const b=document.getElementById('bub');if(!b)return;b.textContent=String(t).replace(/^¡/,'').replace(/!$/,'').toUpperCase();b.classList.add('on');clearTimeout(bt);bt=setTimeout(()=>b.classList.remove('on'),1800)}
 function gBody(k){return gaucho(k,G&&Number.isInteger(G.gaucho)?G.gaucho:0)}
 function paint(){const g=document.getElementById('gau');if(g&&G){g.innerHTML=gBody(G.mood||'n');g.className='gaucho-variant-'+(G.gaucho||0)+' mood-'+(G.mood||'n')}}
 const nm=s=>s.replace(/[Ll]a compu/g,G.first);
-function mood(m,ms){G.mood=m;paint();const vocal={s:'surprise',k:'react',g:'celebrate',t:'think'}[m];if(vocal)vocalSound(vocal);clearTimeout(mt);mt=setTimeout(()=>{G.mood='n';paint()},ms)}
+function mood(m,ms){G.mood=m;paint();clearTimeout(mt);mt=setTimeout(()=>{G.mood='n';paint()},ms)}
 function show(v){document.getElementById('menu').hidden=v!='menu';document.getElementById('game').hidden=v!='game';const mp=document.getElementById('mpScreen');if(mp)mp.hidden=v!='mp'}
 
 const LOCAL_PROFILE_KEY='trucoArgentino.localProfile.v1';
@@ -1046,7 +1040,7 @@ function rememberPlayerCall(kind){const m=aiMemory();if(kind==='truco'){m.trucoC
 function rememberRevealedPlayerEnvido(value){if(!G.playerCalledEnvido||!Number.isFinite(value))return;const m=aiMemory();m.envCallTotal+=value;m.envCallSamples++;G.playerCalledEnvido=false;saveAIMemory()}
 function rememberRevealedPlayerTruco(){if(!G.playerCalledTruco||!G.hands.P||G.hands.P.length!==0)return;const m=aiMemory(),strength=G.orig.P.reduce((a,c)=>a+pw(c),0)/3;m.trucoCallTotal+=strength;m.trucoCallSamples++;G.playerCalledTruco=false;saveAIMemory();}
 const say=t=>{L.unshift(t);if(L.length>40)L.pop();const m=t.match(/^La compu: (.*)$/);if(m)bubble(m[1])};
-const sayCall=(w,word)=>{const canonical=String(word);say(NAME[w]+': ¡'+canonical+'!');};
+const sayCall=(w,word,voiceAction)=>{const canonical=String(word);if(voiceAction)playVoice(w,voiceAction);say(NAME[w]+': ¡'+canonical+'!');};
 
 function tableDrinkMarkup(){
  if(G&&G.scene===3){
@@ -1112,9 +1106,9 @@ function newRound(){
  say(G.mano=='P'?'Nueva mano. Sos mano: arrancás vos.':'Nueva mano. Es mano la compu.');G.dealt=true;
  if(FLOR){const pf=isF(G.orig.P),cf=isF(G.orig.C);
   if(pf||cf){G.envDone=true;
-   if(pf&&cf){const a=florOf(G.orig.P),b=florOf(G.orig.C),w=a>b?'P':b>a?'C':G.mano;say('¡Flor para los dos! Gana '+(w=='P'?'vos':'la compu')+' (+6).');addPts(w,6);mood(w=='P'?'g':'k',2500)}
-   else if(pf){say('¡Tenés flor! Sumás 3 puntos.');addPts('P',3);mood('s',2200)}
-   else{say('¡La compu tiene flor! Suma 3 puntos.');addPts('C',3);mood('k',2500)}}}
+   if(pf&&cf){const a=florOf(G.orig.P),b=florOf(G.orig.C),w=a>b?'P':b>a?'C':G.mano;playVoice(w,'flor');say('¡Flor para los dos! Gana '+(w=='P'?'vos':'la compu')+' (+6).');addPts(w,6);mood(w=='P'?'g':'k',2500)}
+   else if(pf){playVoice('P','flor');say('¡Tenés flor! Sumás 3 puntos.');addPts('P',3);mood('s',2200)}
+   else{playVoice('C','flor');say('¡La compu tiene flor! Suma 3 puntos.');addPts('C',3);mood('k',2500)}}}
  next()}
 function addPts(w,n){const k=w=='P'?'ps':'cs';G[k]+=n;if(G[k]>=TARGET)G.over=w}
 function endRound(w,n){if(w==='P'&&G.level>=1)addXP(G.level>=3?10:2);rememberRevealedPlayerTruco();G.ended=true;G.pend=null;addPts(w,n);mood(w=='C'?'k':'g',2600);say((w=='P'?'Sumás ':'La compu suma ')+n+(n>1?' puntos.':' punto.'));if(showPendingEnvidoReveal()){}render()}
@@ -1171,13 +1165,13 @@ let handDrag=null,suppressCardClickUntil=0;
  document.addEventListener('pointerup',finish);
  document.addEventListener('pointercancel',e=>{if(handDrag&&e.pointerId===handDrag.pointerId){reset(handDrag);handDrag=null}});
 })();
-function fold(w){say(NAME[w]+' se fue al mazo.');endRound(other(w),VAL[G.level])}
+function fold(w){playVoice(w,'mazo');say(NAME[w]+' se fue al mazo.');endRound(other(w),VAL[G.level])}
 const canAct=()=>!G.over&&!G.ended&&!G.pend&&G.turn=='P';
 const canTruco=w=>!G.ended&&!G.over&&!G.pend&&G.level<3&&G.last!=w;
 const canEnv=w=>!G.ended&&!G.over&&!G.pend&&!G.trucoCalled&&!G.dealerFirstPlayed&&G.turn==w&&G.hands[w]&&G.hands[w].length==3&&!G.envDone&&G.level==0;
 const canEnvAfterTruco=()=>!!(G.pend&&G.pend.k==='t'&&G.pend.from==='C'&&G.pend.to==='P'&&G.hands.P&&G.hands.P.length===3&&G.table.P.length===0&&G.table.C.length===0&&!G.dealerFirstPlayed&&!G.envDone&&G.level===0);
-function callT(w){G.trucoEver=true;if(w==='P')rememberPlayerCall('truco');G.trucoCalled=true;mood(w=='P'?'s':'k',1300);const lvl=G.level+1;sayCall(w,['','Truco','Retruco','Vale cuatro'][lvl]);G.pend={k:'t',lvl,from:w,to:other(w)};next()}
-function callE(w,t){if(w==='P')rememberPlayerCall('envido');mood(w=='P'?'s':'k',1300);if(G.pend&&G.pend.k==='t'&&G.pend.from==='C'&&G.pend.to==='P'&&w==='P')G.pendingTrucoAfterEnvido=G.pend;const calls=G.pend&&G.pend.k=='e'?[...G.pend.calls,t]:[t];const label=t=='e'?'Envido':t=='r'?'Real envido':'Falta envido';sayCall(w,label);G.envDone=true;G.pend={k:'e',calls,from:w,to:other(w)};next()}
+function callT(w){G.trucoEver=true;if(w==='P')rememberPlayerCall('truco');G.trucoCalled=true;mood(w=='P'?'s':'k',1300);const lvl=G.level+1,voiceAction=lvl===1?'truco':lvl===2?'quiero-retruco':'quiero-vale-cuatro';sayCall(w,['','Truco','Retruco','Vale cuatro'][lvl],voiceAction);G.pend={k:'t',lvl,from:w,to:other(w)};next()}
+function callE(w,t){if(w==='P')rememberPlayerCall('envido');mood(w=='P'?'s':'k',1300);if(G.pend&&G.pend.k==='t'&&G.pend.from==='C'&&G.pend.to==='P'&&w==='P')G.pendingTrucoAfterEnvido=G.pend;const answeringEnvido=!!(G.pend&&G.pend.k==='e'&&t==='e');const calls=G.pend&&G.pend.k=='e'?[...G.pend.calls,t]:[t];const label=t=='e'?'Envido':t=='r'?'Real envido':'Falta envido';sayCall(w,label,t==='e'?(answeringEnvido?'envido-respuesta':'envido'):t==='r'?'real-envido':'falta-envido');G.envDone=true;G.pend={k:'e',calls,from:w,to:other(w)};next()}
 function faltaValue(){const mitad=Math.ceil(TARGET/2);if(G.ps<mitad&&G.cs<mitad)return TARGET;return Math.max(1,TARGET-Math.max(G.ps,G.cs))}
 const esum=a=>a.reduce((s,x)=>s+(x=='e'?2:x=='r'?3:faltaValue()),0);
 function showEnvidoResult(pv,cv,pts,win){
@@ -1190,13 +1184,13 @@ function showEnvidoResult(pv,cv,pts,win){
 }
 function resp(w,a){const p=G.pend;if(w==='P'&&p&&p.k==='t'){const m=aiMemory();if(a==='q'||a==='t')m.trucoAccepts++;if(a==='n')m.trucoRejects++;saveAIMemory();}if(w=='C'&&(a=='q'||a=='n'))mood(a=='q'?'k':'g',1500);
  if(p.k=='t'){
-  if(a=='n'){say(NAME[w]+': No quiero.');if(p.k==='t'&&p.from==='P'&&p.lvl===1)addXP(2);endRound(p.from,VAL[G.level]);return}
+  if(a=='n'){playVoice(w,'no-quiero');say(NAME[w]+': No quiero.');if(p.k==='t'&&p.from==='P'&&p.lvl===1)addXP(2);endRound(p.from,VAL[G.level]);return}
   G.level=p.lvl;G.last=p.from;G.pend=null;
-  if(a=='t'){say(NAME[w]+': Quiero.');callT(w);return}
-  say(NAME[w]+': ¡Quiero!');next();return}
- if(a=='q'){G.pend=null;say(NAME[w]+': ¡Quiero!');const pv=envOf(G.orig.P),cv=envOf(G.orig.C),pts=esum(p.calls),win=pv>cv?'P':cv>pv?'C':G.mano;if(p.from==='P')rememberRevealedPlayerEnvido(pv);queueEnvidoReveal(win);if(win==='P'){addXP(2);if(pv<20)unlockAchievement('low_envido')}if(G.over==='P'&&G.roundCount===1&&p.calls.includes('f'))G.faltaEnvidoMatchEnd=true;
+  if(a=='t'){callT(w);return}
+  playVoice(w,'quiero');say(NAME[w]+': ¡Quiero!');next();return}
+ if(a=='q'){G.pend=null;playVoice(w,'quiero');say(NAME[w]+': ¡Quiero!');const pv=envOf(G.orig.P),cv=envOf(G.orig.C),pts=esum(p.calls),win=pv>cv?'P':cv>pv?'C':G.mano;if(p.from==='P')rememberRevealedPlayerEnvido(pv);queueEnvidoReveal(win);if(win==='P'){addXP(2);if(pv<20)unlockAchievement('low_envido')}if(G.over==='P'&&G.roundCount===1&&p.calls.includes('f'))G.faltaEnvidoMatchEnd=true;
   say('Envido: gana '+(win==='P'?'vos':'la compu')+' (+'+pts+').');addPts(win,pts);showEnvidoResult(pv,cv,pts,win);render();return}
- if(a=='n'){G.pend=null;say(NAME[w]+': No quiero.');const prev=p.calls.slice(0,-1);addPts(p.from,Math.max(1,esum(prev)));if(G.over){G.pendingTrucoAfterEnvido=null;render();return}if(G.pendingTrucoAfterEnvido){G.pend=G.pendingTrucoAfterEnvido;G.pendingTrucoAfterEnvido=null}next();return}
+ if(a=='n'){G.pend=null;playVoice(w,'no-quiero');say(NAME[w]+': No quiero.');const prev=p.calls.slice(0,-1);addPts(p.from,Math.max(1,esum(prev)));if(G.over){G.pendingTrucoAfterEnvido=null;render();return}if(G.pendingTrucoAfterEnvido){G.pend=G.pendingTrucoAfterEnvido;G.pendingTrucoAfterEnvido=null}next();return}
  callE(w,a)}
 // Estimación probabilística sin consultar nunca las cartas ocultas del jugador.
 function cpuEnvidoOdds(){
@@ -1781,10 +1775,11 @@ function mpConsumeEvents(events){
   MP.seen.add(key);MP.feed.push(mpEventText(ev));MP.latestEvent=ev;if(ev.type==='card')MP.pendingCardEvent=ev;
   if(ev.type==='new_hand')MP.animateDeal=true;
   if(ev.type==='card')cardSound();
-  if(ev.type==='call')vocalSound('surprise');
-  if(ev.type==='response')vocalSound(ev.response==='reject'?'celebrate':'react');
-  if(ev.type==='hand_end'||ev.type==='trick')vocalSound('celebrate');
-  if(ev.type==='flor')vocalSound('celebrate');
+  const actor=ev.player_id||ev.winner_id;
+  if(ev.type==='call'){if(ev.call==='truco')playVoice(actor,(ev.level||1)===1?'truco':(ev.level||1)===2?'quiero-retruco':'quiero-vale-cuatro','mp');else if(ev.call_value==='e')playVoice(actor,'envido','mp');else if(ev.call_value==='r')playVoice(actor,'real-envido','mp');else if(ev.call_value==='f')playVoice(actor,'falta-envido','mp')}
+  if(ev.type==='response'){if(ev.response==='accept')playVoice(actor,'quiero','mp');else if(ev.response==='reject')playVoice(actor,'no-quiero','mp');else if(ev.response==='raise'){if(ev.call==='truco')playVoice(actor,(ev.level||2)>=3?'quiero-vale-cuatro':'quiero-retruco','mp');else if(ev.call_value==='e')playVoice(actor,'envido-respuesta','mp');else if(ev.call_value==='r')playVoice(actor,'real-envido','mp');else if(ev.call_value==='f')playVoice(actor,'falta-envido','mp')}}
+  if(ev.type==='fold')playVoice(actor,'mazo','mp');
+  if(ev.type==='flor')playVoice(actor,'flor','mp');
  }
  if(MP.feed.length>40)MP.feed=MP.feed.slice(-40);
 }
@@ -1921,6 +1916,7 @@ function act(a){if(a==='characterEditor'){menu('character');return}if(a==='charB
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='mpChatInput'){e.preventDefault();mpSendChat()}});
 document.getElementById('musicVolume').addEventListener('input',e=>setMusicVolume(e.target.value));
 document.getElementById('sfxVolume').addEventListener('input',e=>setSfxVolume(e.target.value));
+const playerVoiceSelect=document.getElementById('playerVoice');if(playerVoiceSelect){playerVoiceSelect.value=playerVoiceGender;playerVoiceSelect.addEventListener('change',e=>setPlayerVoice(e.target.value));}
 
 document.addEventListener('click',e=>{if(Date.now()<suppressCardClickUntil){e.preventDefault();return}const b=e.target.closest('[data-a]');if(b){try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){sfxCtx=sfxCtx||new AC();if(sfxCtx.state==='suspended')sfxCtx.resume();if(musicMuted&&musicVolume>0){musicMuted=false;if(activeTrack){activeTrack.volume=musicVolume;activeTrack.play().catch(()=>{})}}}}catch(err){}act(b.dataset.a)}});
 document.getElementById('sky').innerHTML=pampa();
